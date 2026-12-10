@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Смены{% endblock %}</title>
+  <style>
+    :root { font-family: system-ui, sans-serif; color: #222; background: #f5f6f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f5f6f8; }
+    header { background: #1f3b57; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+    header a { color: #fff; margin-left: 14px; text-decoration: none; }
+    header a.active { text-decoration: underline; font-weight: 600; }
+    main { padding: 20px; max-width: 1100px; margin: auto; }
+    table { border-collapse: collapse; width: 100%; background: #fff; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: middle; }
+    th { background: #eef1f5; }
+    form.inline { display: inline; }
+    input, select, button { padding: 6px 8px; font-size: 14px; }
+    button, .button, .btn { cursor: pointer; background: #1f3b57; color: #fff; border: 0; border-radius: 4px; padding: 7px 10px; text-decoration: none; display: inline-block; }
+    button.danger, .btn.danger { background: #b00020; }
+    button.secondary, .btn.secondary { background: #fff; border: 1px solid #1f3b57; color: #1f3b57; }
+    .card { background: #fff; padding: 16px; border-radius: 6px; margin-bottom: 20px; }
+    .error, .success { border-radius: 6px; padding: 10px 12px; margin: 10px 0; }
+    .error { color: #7f0017; background: #ffe5ea; border: 1px solid #d96b7d; }
+    .error:empty { display: none; }
+    .success { color: #155724; background: #e2f3e6; border: 1px solid #76b583; }
+    .muted { color: #5f5f5f; }
+    .today { background: #fff8d6; }
+    .nav { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; flex-wrap: wrap; }
+    .table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 18px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid #4f46e5; outline-offset: 2px; }
+    dialog { border: 0; border-radius: 8px; padding: 0; max-width: 420px; width: calc(100% - 32px); box-shadow: 0 16px 48px #0004; }
+    dialog::backdrop { background: #0008; }
+    .dialog-card { padding: 22px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+  </style>
+</head>
+<body>
+  {% if request.session.get('role') %}
+  <header>
+    <div>{% block nav %}{% endblock %}</div>
+    <form method="post" action="/logout" class="inline"><button type="submit" class="secondary">Выйти</button></form>
+  </header>
+  {% endif %}
+  <main>
+    {% if error %}<p class="error" role="alert" aria-live="assertive">{{ error }}</p>{% endif %}
+    {% if success %}<p class="success" role="status" aria-live="polite">{{ success }}</p>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <dialog id="confirm-dialog" role="alertdialog" aria-labelledby="confirm-message">
+    <div class="dialog-card">
+      <p id="confirm-message"></p>
+      <div class="dialog-actions">
+        <button type="button" class="secondary" id="confirm-cancel">Отмена</button>
+        <button type="button" class="danger" id="confirm-submit">Подтвердить</button>
+      </div>
+    </div>
+  </dialog>
+  <script>
+    (() => {
+      const dialog = document.getElementById('confirm-dialog');
+      const message = document.getElementById('confirm-message');
+      const cancel = document.getElementById('confirm-cancel');
+      const submit = document.getElementById('confirm-submit');
+      let pendingForm = null;
+      let opener = null;
+      window.confirmAction = (text, form) => {
+        pendingForm = form;
+        opener = document.activeElement;
+        message.textContent = text;
+        dialog.showModal();
+        cancel.focus();
+      };
+      const close = () => {
+        dialog.close();
+        if (opener) opener.focus();
+        pendingForm = null;
+      };
+      cancel.addEventListener('click', close);
+      submit.addEventListener('click', () => {
+        const form = pendingForm;
+        close();
+        if (form) HTMLFormElement.prototype.submit.call(form);
+      });
+      dialog.addEventListener('cancel', (event) => { event.preventDefault(); close(); });
+      document.addEventListener('submit', (event) => {
+        const form = event.target.closest('form[data-confirm]');
+        if (!form || form.dataset.confirmed === 'true') return;
+        event.preventDefault();
+        confirmAction(form.dataset.confirm, form);
+      });
+    })();
+  </script>
+</body>
+</html>

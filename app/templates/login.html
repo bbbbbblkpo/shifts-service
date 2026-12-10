@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Вход{% endblock %}
+{% block content %}
+<section class="card" style="max-width: 420px; margin: 60px auto;">
+  <h1>Учёт смен и зарплаты</h1>
+  <p class="muted">Войдите под аккаунтом владельца, администратора магазина или сотрудника.</p>
+  <form method="post" action="/login" style="display: grid; gap: 12px;" onsubmit="event.preventDefault(); loginSubmit(this);">
+    <label for="login" class="sr-only">Логин или код магазина</label>
+    <input id="login" name="login" placeholder="Логин или код магазина" autocomplete="username" required>
+    <label for="password" class="sr-only">Пароль</label>
+    <input id="password" name="password" type="password" placeholder="Пароль" autocomplete="current-password" required>
+    <button type="submit" class="btn" id="login-button">Войти</button>
+    <p class="error" id="err" role="alert" aria-live="assertive" tabindex="-1"></p>
+  </form>
+</section>
+<script>
+  async function loginSubmit(form) {
+    const button = document.getElementById('login-button');
+    const original = button.textContent;
+    button.disabled = true; button.textContent = 'Входим…';
+    try {
+      const response = await fetch('/login', { method: 'POST', body: new FormData(form) });
+      let data; try { data = await response.json(); } catch (_) { throw new Error(); }
+      if (response.ok) { window.location.href = data.redirect; return; }
+      document.getElementById('err').textContent = data.detail || 'Не удалось войти, попробуйте позже';
+      document.getElementById('err').focus();
+    } catch (_) {
+      document.getElementById('err').textContent = 'Не удалось войти, попробуйте позже';
+      document.getElementById('err').focus();
+    } finally { button.disabled = false; button.textContent = original; }
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Сотрудники магазина{% endblock %}
+{% block nav %}<strong>Администратор магазина</strong> <a class="{% if request.url.path == '/store/shifts' %}active{% endif %}" href="/store/shifts">График</a> <a class="{% if request.url.path == '/store/employees' %}active{% endif %}" href="/store/employees">Сотрудники</a> <a class="{% if request.url.path == '/store/ledger' %}active{% endif %}" href="/store/ledger">Долги и авансы</a> <a class="{% if request.url.path == '/store/payroll' %}active{% endif %}" href="/store/payroll">Начисление ЗП</a>{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Добавить сотрудника</h2>
+  <form method="post" action="/store/employees" class="nav">
+    <label for="employee-full-name" class="sr-only">ФИО</label><input id="employee-full-name" name="full_name" placeholder="ФИО" autocomplete="name" required maxlength="200">
+    <label for="employee-login" class="sr-only">Логин для входа</label><input id="employee-login" name="login" placeholder="Логин для входа" autocomplete="username" required maxlength="80">
+    <label for="employee-password" class="sr-only">Пароль</label><input id="employee-password" name="password" type="password" placeholder="Пароль" autocomplete="new-password" required minlength="8">
+    <label for="employee-role" class="sr-only">Роль</label><select id="employee-role" name="role" required>
+      {% for key, label in roles.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+    </select>
+    <button type="submit" class="btn">Добавить</button>
+  </form>
+</div>
+<h2>Сотрудники этого магазина</h2>
+<div class="table-scroll"><table>
+  <caption class="sr-only">Сотрудники магазина</caption>
+  <tr><th>ФИО</th><th>Логин</th><th>Роль</th><th>Статус</th><th></th></tr>
+  {% for employee in employees %}
+  <tr>
+    <td>{{ employee.full_name }}</td><td>{{ employee.login }}</td><td>{{ roles[employee.role] }}</td><td>{{ 'активен' if employee.is_active else 'отключён' }}</td>
+    <td>{% if employee.is_active %}<form method="post" action="/store/employees/{{ employee.id }}/deactivate" data-confirm="Удалить сотрудника?"><button type="submit" class="danger">Удалить</button></form>{% endif %}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="muted">Сотрудников пока нет</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

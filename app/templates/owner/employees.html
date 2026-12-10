@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Сотрудники{% endblock %}
+{% block nav %}<strong>Владелец</strong> <a class="{% if request.url.path == '/owner/stores' %}active{% endif %}" href="/owner/stores">Магазины</a> <a class="{% if request.url.path == '/owner/employees' %}active{% endif %}" href="/owner/employees">Сотрудники</a>{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Новый сотрудник</h1>
+  <form method="post" action="/owner/employees" class="nav">
+    <label for="owner-store-id" class="sr-only">Магазин</label>
+    <select id="owner-store-id" name="store_id" required>
+      {% for s in stores %}<option value="{{ s.id }}">{{ s.name }} ({{ s.code }})</option>{% endfor %}
+    </select>
+    <label for="owner-full-name" class="sr-only">ФИО</label>
+    <input id="owner-full-name" name="full_name" placeholder="ФИО" required>
+    <label for="owner-login" class="sr-only">Логин</label>
+    <input id="owner-login" name="login" placeholder="Логин" required>
+    <label for="owner-password" class="sr-only">Пароль</label>
+    <input id="owner-password" name="password" type="password" placeholder="Пароль" required minlength="8">
+    <label for="owner-role" class="sr-only">Роль</label>
+    <select id="owner-role" name="role">{% for key, label in roles.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
+    <button type="submit" class="btn">Добавить</button>
+  </form>
+</section>
+<div class="table-scroll">
+  <table>
+    <caption class="sr-only">Список сотрудников магазинов</caption>
+    <tr><th>ФИО</th><th>Магазин</th><th>Логин</th><th>Роль</th><th>Статус</th><th></th></tr>
+    {% for e in employees %}
+    <tr><td>{{ e.full_name }}</td><td>{{ store_names[e.store_id] }}</td><td>{{ e.login }}</td><td>{{ roles[e.role] }}</td><td>{{ 'активен' if e.is_active else 'отключён' }}</td><td>{% if e.is_active %}<form method="post" action="/owner/employees/{{ e.id }}/deactivate" data-confirm="Отключить сотрудника?"><button type="submit" class="danger">Отключить</button></form>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="6" class="muted">Сотрудников пока нет</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

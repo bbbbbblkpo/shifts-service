@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Мой кабинет{% endblock %}
+{% block nav %}<strong>{{ employee.full_name }}</strong> <span class="muted">({{ role_label }})</span> <a class="{% if request.url.path == '/employee/me' %}active{% endif %}" href="/employee/me">Мои смены</a> <a class="{% if request.url.path == '/employee/schedule' %}active{% endif %}" href="/employee/schedule">График магазина</a>{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>Мои смены на 14 дней</h1>
+  {% if shifts %}
+  <div class="table-scroll"><table>
+    <caption class="sr-only">Мои смены на ближайшие 14 дней</caption>
+    <tr><th>Дата</th><th>Смена</th><th>Должность</th></tr>
+    {% for s, role in shifts %}<tr><td>{{ s.day.strftime('%d.%m.%Y') }}</td><td>{{ slot_labels[s.slot] }}</td><td>{{ role_labels[role] if role in role_labels else role }}</td></tr>{% endfor %}
+  </table></div>
+  {% else %}<p class="muted">Смен на ближайшие 14 дней нет</p>{% endif %}
+</section>
+<section class="card">
+  <h2>Долги и авансы за неделю с {{ week_start.strftime('%d.%m.%Y') }}</h2>
+  {% if entries %}<ul>{% for e in entries %}<li>{{ e.entry_date.strftime('%d.%m') }} — {{ 'Долг' if e.kind == 'debt' else 'Аванс' }}: {{ e.amount }} ₸ {{ e.comment }}{% if e.is_written_off %} <span class="muted">(списано, не удерживается)</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  <p><strong>Вычет за неделю: {{ deduction }} ₸</strong></p>
+</section>
+{% endblock %}

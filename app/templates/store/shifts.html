@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Смены{% endblock %}
+{% block nav %}<strong>Смены</strong> <a class="{% if request.url.path == '/store/shifts' %}active{% endif %}" href="/store/shifts">График</a> <a class="{% if request.url.path == '/store/employees' %}active{% endif %}" href="/store/employees">Сотрудники</a> <a class="{% if request.url.path == '/store/ledger' %}active{% endif %}" href="/store/ledger">Долги и авансы</a> <a class="{% if request.url.path == '/store/payroll' %}active{% endif %}" href="/store/payroll">Начисление ЗП</a>{% endblock %}
+{% block content %}
+<div class="nav"><a class="btn secondary" href="/store/shifts?start={{ prev_start }}">← Неделя назад</a><a class="btn secondary" href="/store/shifts">Сегодня</a><a class="btn secondary" href="/store/shifts?start={{ next_start }}">Неделя вперёд →</a></div>
+{% for s in slots %}
+<h2>{{ slot_labels[s] }}</h2>
+<div class="table-scroll"><table>
+  <caption class="sr-only">График смен на неделю, {{ slot_labels[s] }}</caption>
+  <tr><th>Дата</th>{% for r in roles %}<th>{{ role_labels[r] }}</th>{% endfor %}</tr>
+  {% for d in days %}
+  <tr class="{{ 'today' if d == today else '' }}">
+    <td>{{ d.strftime('%d.%m.%Y') }}</td>
+    {% for r in roles %}
+    <td>
+      <form method="post" action="/store/shifts">
+        <input type="hidden" name="day" value="{{ d.isoformat() }}">
+        <input type="hidden" name="slot" value="{{ s }}">
+        <input type="hidden" name="role" value="{{ r }}">
+        <input type="hidden" name="start" value="{{ start.isoformat() }}">
+        <label for="employee-{{ s }}-{{ r }}-{{ d.isoformat() }}" class="sr-only">{{ d.strftime('%d.%m.%Y') }}, {{ role_labels[r] }}</label>
+        <select id="employee-{{ s }}-{{ r }}-{{ d.isoformat() }}" name="employee_id">
+          <option value="">— не назначен —</option>
+          {% for e in employees %}<option value="{{ e.id }}" {% if assigned.get((d, s, r)) == e.id %}selected{% endif %}>{{ e.full_name }}</option>{% endfor %}
+        </select>
+        <button type="submit" class="btn">Сохранить</button>
+      </form>
+    </td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+</table></div>
+{% endfor %}
+<p class="muted">Ночная смена записывается на дату начала.</p>
+{% endblock %}

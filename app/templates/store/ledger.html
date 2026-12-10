@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Долги и авансы{% endblock %}
+{% block nav %}<strong>Долги и авансы</strong> <a class="{% if request.url.path == '/store/shifts' %}active{% endif %}" href="/store/shifts">График</a> <a class="{% if request.url.path == '/store/employees' %}active{% endif %}" href="/store/employees">Сотрудники</a> <a class="{% if request.url.path == '/store/ledger' %}active{% endif %}" href="/store/ledger">Долги и авансы</a> <a class="{% if request.url.path == '/store/payroll' %}active{% endif %}" href="/store/payroll">Начисление ЗП</a>{% endblock %}
+{% block content %}
+<div class="nav">
+  <a href="/store/ledger?week={{ prev_week.isoformat() }}">← Прошлая неделя</a>
+  <strong>Неделя с {{ week_start.strftime('%d.%m.%Y') }}</strong>
+  <a href="/store/ledger?week={{ next_week.isoformat() }}">Следующая неделя →</a>
+</div>
+<div class="card">
+  <h3>Выдать долг или аванс сотруднику</h3>
+  <form method="post" action="/store/ledger" class="nav">
+    {% if employees %}
+    <label for="ledger-employee">Сотрудник</label>
+      <select id="ledger-employee" name="employee_id" required>{% for e in employees %}<option value="{{ e.id }}">{{ e.full_name }}</option>{% endfor %}</select>
+    <label for="ledger-date" class="sr-only">Дата</label><input id="ledger-date" type="date" name="entry_date" value="{{ week_start.isoformat() }}" required>
+    <label for="ledger-kind" class="sr-only">Тип записи</label><select id="ledger-kind" name="kind"><option value="debt">Долг</option><option value="advance">Аванс</option></select>
+    <label for="ledger-amount" class="sr-only">Сумма</label><input id="ledger-amount" type="number" name="amount" min="1" placeholder="Сумма, ₸" required>
+    <label for="ledger-comment" class="sr-only">Комментарий</label><input id="ledger-comment" name="comment" placeholder="Комментарий" maxlength="500">
+    <button type="submit" class="btn">Добавить</button>
+    {% else %}
+    <p class="muted">Сначала добавьте сотрудника во вкладке «Сотрудники».</p>
+    <a class="button" href="/store/employees">Перейти к сотрудникам</a>
+    {% endif %}
+  </form>
+  <p class="muted">Введите сумму долга или аванса. Она будет удержана из зарплаты сотрудника и отражена для магазина как отрицательная сумма к выплате.</p>
+  <p class="muted">Списанную запись можно вернуть в расчёт. Удаление записи необратимо.</p>
+</div>
+<div class="table-scroll"><table>
+  <caption class="sr-only">Долги и авансы за неделю</caption>
+  <tr><th>Дата</th><th>Сотрудник</th><th>Тип</th><th>Сумма, ₸</th><th>Комментарий</th><th>Статус и действия</th></tr>
+  {% for e in entries %}
+  <tr>
+    <td>{{ e.entry_date.strftime('%d.%m.%Y') }}</td>
+    <td>{{ names.get(e.employee_id, '—') }}</td>
+    <td>{{ 'Долг' if e.kind == 'debt' else 'Аванс' }}</td>
+    <td>{{ e.amount }}</td>
+    <td>{{ e.comment or '—' }}</td>
+    <td>
+      {% if e.is_written_off %}<strong>Списано</strong>{% else %}<strong>В учёте</strong>{% endif %}
+      <form method="post" action="/store/ledger/{{ e.id }}/write-off?week={{ week_start.isoformat() }}" class="inline" {% if not e.is_written_off %}data-confirm="Списать эту запись?"{% endif %}>
+        <button type="submit" class="{{ 'btn' if e.is_written_off else 'danger' }}">{{ 'Вернуть в расчёт' if e.is_written_off else 'Списать' }}</button>
+      </form>
+      <form method="post" action="/store/ledger/{{ e.id }}/delete?week={{ week_start.isoformat() }}" class="inline" data-confirm="Удалить запись без возможности восстановления?">
+        <button type="submit" class="danger">Удалить</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">Записей за эту неделю нет</td></tr>
+  {% endfor %}
+</table></div>
+<div class="card">
+  <h3>Удержания из зарплаты за неделю</h3>
+  {% for employee_id, total in deductions.items() %}
+  <p>{{ names.get(employee_id, '—') }}: <strong>{{ total }} ₸</strong></p>
+  {% else %}
+  <p class="muted">Активных удержаний нет</p>
+  {% endfor %}
+</div>
+{% endblock %}

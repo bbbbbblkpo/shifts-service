@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Аккаунты администраторов{% endblock %}
+{% block nav %}<strong>Владелец сервиса</strong> <a class="{% if request.url.path == '/owner/stores' %}active{% endif %}" href="/owner/stores">Администраторы магазинов</a> <a class="{% if request.url.path == '/owner/employees' %}active{% endif %}" href="/owner/employees">Сотрудники</a>{% endblock %}
+{% block content %}
+<div class="card">
+  <h2>Добавить аккаунт администратора магазина</h2>
+  <form method="post" action="/owner/stores" class="nav">
+    <label for="store-code" class="sr-only">Логин администратора</label>
+    <input id="store-code" name="code" placeholder="Логин администратора" autocomplete="username" required maxlength="80">
+    <label for="store-name" class="sr-only">Название магазина</label>
+    <input id="store-name" name="name" placeholder="Название магазина" required maxlength="200">
+    <label for="store-password" class="sr-only">Пароль администратора</label>
+    <input id="store-password" name="password" type="password" placeholder="Пароль администратора" autocomplete="new-password" required minlength="8">
+    <button type="submit" class="btn">Создать аккаунт</button>
+  </form>
+</div>
+<h2>Аккаунты администраторов</h2>
+<div class="table-scroll"><table>
+  <caption class="sr-only">Аккаунты администраторов магазинов</caption>
+  <tr><th>Логин</th><th>Магазин</th><th>Статус</th><th>Доступ</th></tr>
+  {% for s in stores %}
+  <tr>
+    <td>{{ s.code }}</td><td>{{ s.name }}</td><td>{{ 'активен' if s.is_active else 'отключён' }}</td>
+    <td><form method="post" action="/owner/stores/{{ s.id }}/toggle" data-confirm="{{ 'Отключить' if s.is_active else 'Восстановить' }} аккаунт администратора?">
+      <button type="submit" class="{{ 'danger' if s.is_active else 'btn' }}">{{ 'Удалить аккаунт' if s.is_active else 'Восстановить аккаунт' }}</button>
+    </form></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4" class="muted">Аккаунтов администраторов пока нет</td></tr>
+  {% endfor %}
+</table></div>
+{% endblock %}

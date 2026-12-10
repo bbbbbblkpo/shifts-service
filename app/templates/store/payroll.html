@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Начисление зарплаты{% endblock %}
+{% block nav %}<strong>Администратор магазина</strong> <a class="{% if request.url.path == '/store/shifts' %}active{% endif %}" href="/store/shifts">График</a> <a class="{% if request.url.path == '/store/employees' %}active{% endif %}" href="/store/employees">Сотрудники</a> <a class="{% if request.url.path == '/store/ledger' %}active{% endif %}" href="/store/ledger">Долги и авансы</a> <a class="{% if request.url.path == '/store/payroll' %}active{% endif %}" href="/store/payroll">Начисление ЗП</a>{% endblock %}
+{% block content %}
+<div class="nav">
+  <a href="/store/payroll?week={{ prev_week.isoformat() }}&amp;rate={{ rate }}">← Прошлая неделя</a>
+  <strong>Неделя с {{ week_start.strftime('%d.%m.%Y') }}</strong>
+  <a href="/store/payroll?week={{ next_week.isoformat() }}&amp;rate={{ rate }}">Следующая неделя →</a>
+</div>
+<div class="card">
+  <form method="post" action="/store/payroll/rate" class="nav">
+    <label for="payroll-week">Начало недели</label><input id="payroll-week" type="date" name="week" value="{{ week_start.isoformat() }}">
+    <label for="payroll-rate">Ставка за смену, ₸</label><input id="payroll-rate" type="number" name="rate" min="0" value="{{ rate }}">
+    <button type="submit" class="btn">Сохранить тариф и рассчитать</button>
+  </form>
+  <a class="button" href="/store/payroll/report.pdf?week={{ week_start.isoformat() }}">Скачать отчёт в PDF</a>
+  <p class="muted">К выплате = количество смен × ставка − авансы − долги.</p>
+</div>
+<div class="table-scroll"><table>
+  <caption class="sr-only">Расчёт зарплаты за неделю</caption>
+  <tr><th>№</th><th>Сотрудник</th><th>Смен</th><th>Авансы, ₸</th><th>Долги, ₸</th><th>Начислено, ₸</th><th>К выплате, ₸</th></tr>
+  {% for row in rows %}
+  <tr><td>{{ loop.index }}</td><td>{{ row.employee.full_name }}</td><td>{{ row.shifts }}</td><td>{{ row.advance }}</td><td>{{ row.debt }}</td><td>{{ row.gross }}</td><td><strong>{{ row.payout }}</strong></td></tr>
+  {% else %}
+  <tr><td colspan="7" class="muted">Сотрудников в магазине пока нет</td></tr>
+  {% endfor %}
+  <tr><th colspan="6">Итого к выплате за неделю</th><th>{{ total }} ₸</th></tr>
+</table></div>
+{% endblock %}

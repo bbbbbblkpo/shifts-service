@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}График магазина{% endblock %}
+{% block nav %}<strong>{{ employee.full_name }}</strong> <span class="muted">(сотрудник)</span> <a class="{% if request.url.path == '/employee/me' %}active{% endif %}" href="/employee/me">Мои смены</a> <a class="{% if request.url.path == '/employee/schedule' %}active{% endif %}" href="/employee/schedule">График магазина</a>{% endblock %}
+{% block content %}
+<section class="card">
+  <h1>График магазина</h1>
+  <div class="nav">
+    <a class="btn secondary" href="/employee/schedule?start={{ prev_start.isoformat() }}">← Неделя назад</a>
+    <strong>Неделя с {{ start.strftime('%d.%m.%Y') }}</strong>
+    <a class="btn secondary" href="/employee/schedule">Сегодня</a>
+    <a class="btn secondary" href="/employee/schedule?start={{ next_start.isoformat() }}">Неделя вперёд →</a>
+  </div>
+</section>
+<div class="table-scroll">
+  <table>
+    <caption class="sr-only">График смен магазина на неделю</caption>
+    <tr><th>Дата</th>{% for slot, role in columns %}<th>{{ slot_labels[slot] }} · {{ role_labels[role] }}</th>{% endfor %}</tr>
+    {% for day in days %}
+    <tr class="{{ 'today' if day == today else '' }}">
+      <td>{{ day.strftime('%d.%m.%Y') }}</td>
+      {% for slot, role in columns %}
+      {% set assignment = assigned.get((day, slot, role)) %}
+      <td>{% if assignment %}{% if assignment.employee_id == employee.id %}<strong>Вы</strong>{% else %}{{ assignment.full_name }}{% endif %}{% else %}<span class="muted">—</span>{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
