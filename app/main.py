@@ -4,9 +4,11 @@ import hmac
 import os
 from contextlib import asynccontextmanager
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Optional
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -31,6 +33,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="Shifts service", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), name="static")
 cookie_secure = os.getenv("COOKIE_SECURE", "true").lower() not in {"false", "0"}
 app.add_middleware(SessionMiddleware, secret_key=SECRET_KEY, same_site="lax", https_only=cookie_secure, max_age=7 * 24 * 60 * 60)
 ROUTE_BY_ROLE = {"owner": "/owner/stores", "store": "/store/shifts", "employee": "/employee/me"}
