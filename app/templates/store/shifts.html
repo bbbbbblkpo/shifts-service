@@ -2,7 +2,7 @@
 {% block title %}Смены{% endblock %}
 {% block nav %}<strong>Смены</strong> <a class="{% if request.url.path == '/store/shifts' %}active{% endif %}" href="/store/shifts">График</a> <a class="{% if request.url.path == '/store/employees' %}active{% endif %}" href="/store/employees">Сотрудники</a> <a class="{% if request.url.path == '/store/ledger' %}active{% endif %}" href="/store/ledger">Долги и авансы</a> <a class="{% if request.url.path == '/store/payroll' %}active{% endif %}" href="/store/payroll">Начисление ЗП</a>{% endblock %}
 {% block content %}
-<div class="nav"><a class="btn secondary" href="/store/shifts?start={{ prev_start }}">← Неделя назад</a><a class="btn secondary" href="/store/shifts">Сегодня</a><a class="btn secondary" href="/store/shifts?start={{ next_start }}">Неделя вперёд →</a></div>
+<div class="nav week-nav"><a class="btn secondary week-link" href="/store/shifts?start={{ prev_start }}">← Неделя назад</a><a class="btn secondary today-link" href="/store/shifts">Сегодня</a><a class="btn secondary week-link" href="/store/shifts?start={{ next_start }}">Неделя вперёд →</a></div>
 {% for s in slots %}
 <h2>{{ slot_labels[s] }}</h2>
 <div class="table-scroll"><table>

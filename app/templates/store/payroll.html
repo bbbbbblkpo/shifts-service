@@ -2,10 +2,10 @@
 {% block title %}Начисление зарплаты{% endblock %}
 {% block nav %}<strong>Администратор магазина</strong> <a class="{% if request.url.path == '/store/shifts' %}active{% endif %}" href="/store/shifts">График</a> <a class="{% if request.url.path == '/store/employees' %}active{% endif %}" href="/store/employees">Сотрудники</a> <a class="{% if request.url.path == '/store/ledger' %}active{% endif %}" href="/store/ledger">Долги и авансы</a> <a class="{% if request.url.path == '/store/payroll' %}active{% endif %}" href="/store/payroll">Начисление ЗП</a>{% endblock %}
 {% block content %}
-<div class="nav">
-  <a href="/store/payroll?week={{ prev_week.isoformat() }}&amp;rate={{ rate }}">← Прошлая неделя</a>
-  <strong>Неделя с {{ week_start.strftime('%d.%m.%Y') }}</strong>
-  <a href="/store/payroll?week={{ next_week.isoformat() }}&amp;rate={{ rate }}">Следующая неделя →</a>
+<div class="nav week-nav">
+  <a class="week-link" href="/store/payroll?week={{ prev_week.isoformat() }}&amp;rate={{ rate }}">← Прошлая неделя</a>
+  <strong class="week-label">Неделя с {{ week_start.strftime('%d.%m.%Y') }}</strong>
+  <a class="week-link" href="/store/payroll?week={{ next_week.isoformat() }}&amp;rate={{ rate }}">Следующая неделя →</a>
 </div>
 <div class="card">
   <form method="post" action="/store/payroll/rate" class="nav">

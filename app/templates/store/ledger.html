@@ -2,10 +2,10 @@
 {% block title %}Долги и авансы{% endblock %}
 {% block nav %}<strong>Долги и авансы</strong> <a class="{% if request.url.path == '/store/shifts' %}active{% endif %}" href="/store/shifts">График</a> <a class="{% if request.url.path == '/store/employees' %}active{% endif %}" href="/store/employees">Сотрудники</a> <a class="{% if request.url.path == '/store/ledger' %}active{% endif %}" href="/store/ledger">Долги и авансы</a> <a class="{% if request.url.path == '/store/payroll' %}active{% endif %}" href="/store/payroll">Начисление ЗП</a>{% endblock %}
 {% block content %}
-<div class="nav">
-  <a href="/store/ledger?week={{ prev_week.isoformat() }}">← Прошлая неделя</a>
-  <strong>Неделя с {{ week_start.strftime('%d.%m.%Y') }}</strong>
-  <a href="/store/ledger?week={{ next_week.isoformat() }}">Следующая неделя →</a>
+<div class="nav week-nav">
+  <a class="week-link" href="/store/ledger?week={{ prev_week.isoformat() }}">← Прошлая неделя</a>
+  <strong class="week-label">Неделя с {{ week_start.strftime('%d.%m.%Y') }}</strong>
+  <a class="week-link" href="/store/ledger?week={{ next_week.isoformat() }}">Следующая неделя →</a>
 </div>
 <div class="card">
   <h3>Выдать долг или аванс сотруднику</h3>
