@@ -1,10 +1,12 @@
 {% extends "base.html" %}
 {% block title %}Вход{% endblock %}
 {% block content %}
-<section class="card" style="max-width: 420px; margin: 60px auto;">
-  <h1>Учёт смен и зарплаты</h1>
-  <p class="muted">Войдите под аккаунтом владельца, администратора магазина или сотрудника.</p>
-  <form method="post" action="/login" style="display: grid; gap: 12px;" onsubmit="event.preventDefault(); loginSubmit(this);">
+<section class="card login-card">
+  <div class="login-mark" aria-hidden="true">С</div>
+  <p class="eyebrow">Рабочее пространство</p>
+  <h1>Смены и команда</h1>
+  <p class="muted">Войдите в кабинет владельца, магазина или сотрудника.</p>
+  <form method="post" action="/login" onsubmit="event.preventDefault(); loginSubmit(this);">
     <label for="login" class="sr-only">Логин или код магазина</label>
     <input id="login" name="login" placeholder="Логин или код магазина" autocomplete="username" required>
     <label for="password" class="sr-only">Пароль</label>
